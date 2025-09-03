@@ -42,4 +42,5 @@ export interface IMembersService {
   create(body: IMemberCreatePayload): Promise<{ id: string }>;
   modify(id: string, body: IMemberRow): Promise<{ id: string }>;
   calcMemberDiscount(row: IMemberRow, price: number): number;
+  sendEMail(member_id: string, price: number): void;
 }

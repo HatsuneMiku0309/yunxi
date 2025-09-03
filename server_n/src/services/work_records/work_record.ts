@@ -16,7 +16,7 @@ export class WorkerRecordService implements IWorkRecordService {
   private readonly _utils: Utils;
   constructor(pgDB: IPgDb, utils: Utils) {
       this._pgDb = pgDB;
-      this._utils = utils
+      this._utils = utils;
   }
 
   private async _selectWorkRecordToClockIn (conn: PoolClient, body: IWorkRecordClockInPayload) {
@@ -218,6 +218,14 @@ export class WorkerRecordService implements IWorkRecordService {
       const finalPrice = memberService.calcMemberDiscount(row, price);
       const memberDiscount = row.is_first ? row.first_discount : row.discount;
       await conn.query('UPDATE work_records SET service_pay_price = $1, update_time = $2, member_discount = $3 WHERE id = $4', [finalPrice, new Date(), memberDiscount, id]);
+
+      return {
+        finalPrice
+      }
+    }
+
+    return {
+      finalPrice: 0
     }
   }
 
@@ -226,8 +234,10 @@ export class WorkerRecordService implements IWorkRecordService {
     try {
       await this._pgDb.setTransaction(conn);
       const { member_id, service_pay_price } = await this.dbActionPay(conn, id, body);
-      await this._memberRepay(conn, id, member_id, Number(service_pay_price));
+      const { finalPrice } = await this._memberRepay(conn, id, member_id, Number(service_pay_price));
       await this._pgDb.setCommit(conn);
+      // commit 后发送信件，但不管寄送是否成功
+      this.sendEMail(member_id, finalPrice);
 
       return { id };
     } catch (err) {
@@ -235,6 +245,17 @@ export class WorkerRecordService implements IWorkRecordService {
       throw err;
     } finally {
       conn.release();
+    }
+  }
+
+  private async sendEMail(member_id: string | undefined, price: number): Promise<void> {
+    try {
+      if (member_id) {
+        const memberService = <IMembersService> this._utils.get('member');
+        memberService.sendEMail(member_id, price);
+      }
+    } catch (err) {
+      console.error('发送短信失败', err);
     }
   }
 
@@ -245,7 +266,15 @@ export class WorkerRecordService implements IWorkRecordService {
       const finalPrice = memberService.calcMemberDiscount(row, price);
       const memberDiscount = row.is_first ? row.first_discount : row.discount;
       await conn.query('UPDATE work_records SET service_pay_price = $1, update_time = $2, member_discount = $3 WHERE id = $4', [finalPrice, new Date(), memberDiscount, id]);
+
+      return {
+        finalPrice
+      }
     }
+
+    return {
+      finalPrice: 0
+    };
   }
 
   async actionPay(id: string, body: IWorkRecordPayActionPayload): Promise<{ id: string; }> {
@@ -253,9 +282,11 @@ export class WorkerRecordService implements IWorkRecordService {
     try {
       await this._pgDb.setTransaction(conn);
       const { member_id, service_pay_price } = await this.dbActionPay(conn, id, body);
-      await this._memberPay(conn, id, member_id, Number(service_pay_price));
+      const { finalPrice } = await this._memberPay(conn, id, member_id, Number(service_pay_price));
       await this._setPayDependencesStatus(conn, id);
       await this._pgDb.setCommit(conn);
+      // commit 后发送信件，但不管寄送是否成功
+      this.sendEMail(member_id, finalPrice);
 
       return { id };
     } catch (err) {
@@ -266,8 +297,8 @@ export class WorkerRecordService implements IWorkRecordService {
     }
   }
   
-  async dbActionPay(conn: PoolClient, id: string, body: IWorkRecordPayActionPayload): Promise<{ id: string; service_pay_price: string | number | undefined; member_id: string | undefined; }> {
-    const { service_pay_id, service_id } = body;
+  async dbActionPay(conn: PoolClient, id: string, body: IWorkRecordPayActionPayload): Promise<{ id: string; service_pay_price: number; member_id: string | undefined; }> {
+    const { service_pay_id, service_id, member_id } = body;
     if (service_pay_id === undefined || service_pay_id === null || service_id === undefined || service_id === null) {
       throw new Error('缺少付款信息！');
     }
@@ -284,7 +315,7 @@ export class WorkerRecordService implements IWorkRecordService {
     const servicePayRow = servicePayRows[0];
     let _body = {
       ...body,
-      member_id: body.member_id ? body.member_id : undefined,
+      member_id: member_id ? member_id : undefined,
       service_pay_platform: servicePayRow.platform,
       service_pay_price: servicePayRow.price,
       service_pay_time: servicePayRow.time,

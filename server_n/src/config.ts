@@ -1,5 +1,5 @@
 import path = require('path');
-import { IServerConfig, IDbConfig, IConfig, IJWTConfig } from './config.interface';
+import { IServerConfig, IDbConfig, IConfig, IJWTConfig, IAliSMSConfig } from './config.interface';
 import * as fs from 'fs';
 import { SignOptions } from 'jsonwebtoken';
 
@@ -12,7 +12,10 @@ const {
     DB_PASS = 'youcanloginin01!',
     DB_NAME = 'postgres',
     EXPIRES_IN = '1D',
-    ASSETS_PATH
+    ASSETS_PATH,
+    ALIYUN_ACCOUNT = '',
+    ALIYUN_ACCESS_KEY_ID = '',
+    ALIYUN_ACCESS_KEY_SECRET = ''
 } = process.env;
 
 export class Config implements IConfig {
@@ -27,6 +30,7 @@ export class Config implements IConfig {
         DB_NAME
     };
     private readonly _JWTConfig: IJWTConfig;
+    private readonly _AliSMSConfig: IAliSMSConfig;
     constructor() {
         let { privateKey, publicKey } = this._getKeyFile();
         this._JWTConfig = {
@@ -34,7 +38,15 @@ export class Config implements IConfig {
             privateKey,
             publicKey,
             expiresIn: <a> EXPIRES_IN
+        };
+        this._AliSMSConfig = {
+            ALIYUN_ACCOUNT,
+            ALIYUN_ACCESS_KEY_ID,
+            ALIYUN_ACCESS_KEY_SECRET
         }
+    }
+    getAliSMSConfig(): IAliSMSConfig {
+        return this._AliSMSConfig;
     }
 
     private _getKeyFile() {

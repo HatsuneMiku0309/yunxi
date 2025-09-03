@@ -2,6 +2,7 @@ import { ParameterizedContext } from "koa";
 import { IJWTPayload } from "./authentication/authentication.interface";
 import { IRouterParamContext } from "koa-router";
 import { Utils } from "./utils";
+import { IConfig } from "../config.interface";
 
 export interface IContextState {
   jwt: string;
@@ -14,4 +15,5 @@ export interface ICotnext<T extends IContextState = IContextState> extends Param
 
 export interface IMyRouterOptions {
   utils: Utils;
+  config?: IConfig;
 }

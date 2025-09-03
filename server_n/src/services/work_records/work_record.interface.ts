@@ -74,7 +74,7 @@ export interface IWorkRecordClockInPayload {
 export interface IWorkRecordService {
   getAll(query: any, options: { user: IJWTPayload }): Promise<IWorkRecordRow[]>;
   actionPay(id: string, body: IWorkRecordPayActionPayload): Promise<{ id: string }>;
-  dbActionPay(conn: PoolClient, id: string, body: IWorkRecordPayActionPayload): Promise<{ id: string; service_pay_price: string | number | undefined; member_id: string | undefined; }>;
+  dbActionPay(conn: PoolClient, id: string, body: IWorkRecordPayActionPayload): Promise<{ id: string; service_pay_price: number; member_id: string | undefined; }>;
   actionMemberRepay(id: string, body: IWorkRecordPayActionPayload): Promise<{ id: string }>;
   actionCancel(id: string): Promise<{ id: string }>;
   clockIn(body: IWorkRecordClockInPayload): Promise<{ id: number }>;

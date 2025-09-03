@@ -5,6 +5,8 @@ import { IJWTPayload } from "../authentication/authentication.interface";
 import { Decimal } from 'decimal.js';
 import { v4 as uuid } from 'uuid';
 import { PoolClient } from "pg";
+import { IConfig } from "../../config.interface";
+import { Client } from "../alisms/alisms";
 
 interface IError extends Error {
   message: string;
@@ -14,8 +16,29 @@ interface IError extends Error {
 
 export class MemberService implements IMembersService {
   private readonly _pgDb: IPgDb;
-  constructor(pgDB: IPgDb) {
+  private readonly _config: IConfig;
+  constructor(pgDB: IPgDb, config: IConfig) {
       this._pgDb = pgDB;
+      this._config = config;
+  }
+  
+  /**
+   * 因为寄信可能会卡很久？或许？所以不管是否成功与否。
+   * @param member_id 
+   * @param price 
+   */
+  async sendEMail(member_id: string, price: number): Promise<void> {
+    const conn = await this._pgDb.getPool().connect();
+    try {
+      let sql = 'select * from members where id = $1';
+      const { rows } = await conn.query<IMemberRow>(sql, [member_id]);
+      if (rows.length !== 1) return;
+      
+      const member = rows[0];
+      Client.main(member, price, this._config);
+    } finally {
+      conn.release();
+    }
   }
 
   async getAll(query: IMemberQueryString, options: { user: IJWTPayload }): Promise<IMemberRow[]> {

@@ -5,6 +5,12 @@ export interface IServerConfig {
     APP_PORT: number;
 }
 
+export interface IAliSMSConfig {
+    ALIYUN_ACCOUNT: string;
+    ALIYUN_ACCESS_KEY_ID: string;
+    ALIYUN_ACCESS_KEY_SECRET: string;
+}
+
 export interface IDbConfig {
     DB_IP: string;
     DB_PORT: number;
@@ -24,4 +30,5 @@ export interface IConfig {
     getJWTConfig(): IJWTConfig;
     getServerConfig(): IServerConfig;
     getDbConfig(): IDbConfig;
+    getAliSMSConfig(): IAliSMSConfig;
 }

@@ -43,7 +43,7 @@ export class Service {
             new SettingRouter(this._pgDb, { utils: this._utils }),
             new SalaryRouter(this._pgDb, { utils: this._utils }),
             new IncomeReportRouter(this._pgDb, { utils: this._utils }),
-            new MemberRouter(this._pgDb, { utils: this._utils })
+            new MemberRouter(this._pgDb, { utils: this._utils, config: this._config }),
         ];
         const nAuthRouters: any[] = [
             new LoginRouter(this._pgDb, this._config),

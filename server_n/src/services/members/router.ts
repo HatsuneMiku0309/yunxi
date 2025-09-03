@@ -8,9 +8,11 @@ import { Next, ParameterizedContext } from 'koa';
 export class MemberRouter {
     private readonly _router: Router;
     private readonly _utils: Utils;
+    private readonly _config: any;
     constructor(pgDb: IPgDb, options: IMyRouterOptions) {
         this._router = new Router();
         this._utils = options.utils;
+        this._config = options.config;
         this.registerAPIs(pgDb);
     }
 
@@ -27,7 +29,7 @@ export class MemberRouter {
     }
 
     registerAPIs(pgDb: IPgDb) {
-        const member = new MemberService(pgDb);
+        const member = new MemberService(pgDb, this._config);
         this._utils.registController('member', member);
         this._router.get('/members', this._checkAdmin, async (ctx) => {
             const query = <any> ctx.request.query;
