@@ -17,6 +17,7 @@ import Member from './views/maintains/Member.vue';
 import { sort } from '@/utils/utils';
 import { getBreadcrumbsList, useBreadcrumbsStore } from '@stores/BreadcrumbsStore';
 import { get } from '@utils/api';
+import { useAdminStore } from './stores/AdminStore';
 
 enum ERouterBlock {
   normal,
@@ -246,6 +247,8 @@ router.beforeEach(async (to, _from) => {
   if (to.meta.requiresAuth) {
     try {
       const res = await canUserAccess();
+      const adminStore = useAdminStore();
+      adminStore.setIsAdmin(res.data.data.is_admin);
       if (to.meta.requiresAdmin && !res.data.data.is_admin) {
         throw new Error();
       }

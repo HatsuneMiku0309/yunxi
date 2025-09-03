@@ -26,6 +26,14 @@ export class LoginRouter {
                     httpOnly: true,
                     maxAge: Authentication.MAX_AGE
                 });
+                ctx.cookies.set('account_id', `${data.id}`, {
+                    httpOnly:false,
+                    maxAge: Authentication.MAX_AGE    
+                });
+                ctx.cookies.set('account', `${data.account}`, {
+                    httpOnly:false,
+                    maxAge: Authentication.MAX_AGE    
+                });
 
                 ctx.body = {
                     data
@@ -37,7 +45,15 @@ export class LoginRouter {
 
         this._router.post('/logout', async (ctx) => {
             try {
-                login.logout(ctx);
+                ctx.cookies.set(Authentication.C_NAME, null, {
+                    maxAge: -1
+                });
+                ctx.cookies.set('account_id', null, {
+                    maxAge: -1
+                });
+                ctx.cookies.set('account', null, {
+                    maxAge: -1
+                });
 
                 ctx.body = {
                     data: 'success logout'

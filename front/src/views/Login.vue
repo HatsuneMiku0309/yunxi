@@ -69,20 +69,25 @@ export default {
       password: ''
     });
 
-    onMounted(() => {
-      $q.cookies.remove('account');
-      $q.cookies.remove('account_id')
+    onMounted(async () => {
+      await post('/logout', {});
     });
 
     const onSubmit = async () => {
       try {
         $q.loading.show();
-        const res = await post('login', {
+        await post('login', {
           account: formData.account,
           password: formData.password
         });
-        $q.cookies.set('account_id', res.data.data.id);
-        $q.cookies.set('account', res.data.data.account);
+        // const res = await post('login', {
+        //   account: formData.account,
+        //   password: formData.password
+        // });
+        // document.cookie = `account_id=${res.data.data.id}; path=/; max-age=${7 * 60 * 60 * 24}`;
+        // document.cookie = `account=${res.data.data.account}; path=/; max-age=${7 * 60 * 60 * 24}`;
+        // $q.cookies.set('account_id', res.data.data.id, { expires: '7d' });
+        // $q.cookies.set('account', res.data.data.account, { expires: '7d' });
         $q.notify({
           message: 'Login Success',
           color: 'green',

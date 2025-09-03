@@ -51,7 +51,6 @@ function isShowAdmin(isAdmin?: boolean) {
 }
 
 async function logout() {
-  await post('/logout', {});
   await router.push({ name: 'login' });
 }
 // function toggleRightDrawer() {

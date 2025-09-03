@@ -44,5 +44,11 @@ export class LoginService implements ILoginService {
         ctx.cookies.set(Authentication.C_NAME, null, {
             maxAge: -1
         });
+        ctx.cookies.set(Authentication.C_NAME, null, {
+            maxAge: -1
+        });
+        ctx.cookies.set(Authentication.C_NAME, null, {
+            maxAge: -1
+        });
     }
 }

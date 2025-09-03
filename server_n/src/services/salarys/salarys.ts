@@ -15,7 +15,7 @@ export class SalaryService implements ISalarysService {
   }
 
   async getAll(query: ISalaryQueryString, options: { user: IJWTPayload }): Promise<ISalaryRow[]> {
-    const { start_date, end_date } = query;
+    const { start_date, end_date, workerID } = query;
     const { user } = options;
     const conn = await this._pgDb.getPool().connect();
     try {
@@ -38,8 +38,13 @@ export class SalaryService implements ISalarysService {
         } else {
           whereSql.push('1 = 2');
         }
+      } else {
+        if (workerID) {
+          params.push(workerID);
+          whereSql.push(`worker_id = $${params.length}`);
+        }
       }
-      const sql = `SELECT * FROM work_records WHERE ${whereSql.join(' AND ')}`;
+      const sql = `SELECT * FROM work_records WHERE ${whereSql.join(' AND ')} ORDER BY id ASC`;
       const { rows } = await conn.query<IWorkRecordRow>(sql, params);
       const workerIds = _.uniq(_.reduce(rows, (_r, v) => {
         if (v.worker_id) {

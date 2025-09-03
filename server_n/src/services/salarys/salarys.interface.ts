@@ -16,6 +16,7 @@ export interface ISalaryRow extends IWorkRecordRow {
 export interface ISalaryQueryString {
   start_date: string;
   end_date: string;
+  workerID?: number;
 }
 
 export interface ISalarysService {

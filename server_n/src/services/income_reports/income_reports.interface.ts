@@ -17,6 +17,7 @@ export interface IIncomeReportRow extends IWorkRecordRow {
 export interface IIncomeReportQueryString {
   start_date: string;
   end_date: string;
+  workerID?: number;
 }
 
 export interface IIncomeReportService {

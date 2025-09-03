@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import dayjs from 'dayjs';
 import DateTimePickerInput from '@/components/DateTimePickerInput.vue';
 import { useQuasar } from 'quasar';
@@ -7,6 +7,8 @@ import { get } from '@/utils/api';
 import type { ISalaryRow } from '@/interfaces/salary';
 import _ from 'lodash';
 import Decimal from 'decimal.js';
+import type { IWorkerPageData } from '@/interfaces/worker';
+import { useAdminStore } from '@/stores/AdminStore';
 
 const $q = useQuasar();
 const nowDate = new Date();
@@ -18,12 +20,22 @@ const shape = ref<string>('worker_id');
 const list = ref<ISalaryRow[]>([]);
 let listTemp: ISalaryRow[] = [];
 const ttlIndex = -999999;
+const workers = ref<IWorkerPageData[]>([]);
+const workerID = ref<number>();
+const adminStore = useAdminStore();
+
+onMounted(async () => {
+    const workerRes = await get('/workers');
+    workers.value = workerRes.data.data;
+});
 
 async function onSubmit() {
+    showGroup.value = false;
     const salaryRes = await get('/salarys', {
         params: {
             start_date: startDate.value,
-            end_date: endDate.value
+            end_date: endDate.value,
+            workerID: workerID.value
         }
     });
     list.value = salaryRes.data.data;
@@ -138,13 +150,20 @@ function changeGroupKey() {
         </q-expansion-item>
         <q-expansion-item :default-opened="!$q.platform.is.mobile" icon="search" label="查询功能" class="border my-1 rounded-md">
             <q-form greedy class="flex items-center p-2 py-4" @submit="onSubmit">
-                <DateTimePickerInput class="w-full md:w-64" v-model="startDate" label="开始时间" display-format="YYYY/MM/DD HH:mm"/>
-                <!-- <q-input filled label="开始日期" type="datetime-local" v-model="startDate" class="w-full md:w-64" @keydown.prevent inputmode="none"/> -->
-                <span class="mx-auto md:ml-2 md:mx-0">~</span>
-                <DateTimePickerInput class="w-full md:w-64 md:ml-2" v-model="endDate" label="结束日期" display-format="YYYY/MM/DD HH:mm"/>
+                <div class="flex w-full">
+                    <DateTimePickerInput class="w-full md:w-64" v-model="startDate" label="开始时间" display-format="YYYY/MM/DD HH:mm"/>
+                    <!-- <q-input filled label="开始日期" type="datetime-local" v-model="startDate" class="w-full md:w-64" @keydown.prevent inputmode="none"/> -->
+                    <span class="mx-auto md:ml-2 md:mx-0">~</span>
+                    <DateTimePickerInput class="w-full md:w-64 md:ml-2" v-model="endDate" label="结束日期" display-format="YYYY/MM/DD HH:mm"/>
+                </div>
+                <div class="w-full" v-if="adminStore.isAdmin">
+                    <q-select filled class="w-full md:w-64 md:mx-0 mt-4" v-model="workerID" label="技师" :options="workers" option-label="name" option-value="id" emit-value map-options />
+                </div>
                 <!-- <q-input filled label="结束日期" type="datetime-local" v-model="endDate" class="w-full md:w-64 md:ml-2" @keydown.prevent inputmode="none"/> -->
-                <div class="flex justify-end mt-2 w-full md:w-0 md:grow">
-                    <q-btn label="查询" type="submit" color="primary"></q-btn>
+                 <div class="w-full">
+                    <div class="flex justify-end mt-2 w-full md:grow">
+                        <q-btn label="查询" type="submit" color="primary"></q-btn>
+                    </div>
                 </div>
             </q-form>
         </q-expansion-item>

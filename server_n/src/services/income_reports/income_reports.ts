@@ -15,7 +15,7 @@ export class IncomeReportService implements IIncomeReportService {
   }
 
   async getAll(query: IIncomeReportQueryString, options: { user: IJWTPayload }): Promise<IIncomeReportRow[]> {
-    const { start_date, end_date } = query;
+    const { start_date, end_date, workerID } = query;
     const { user } = options;
     const conn = await this._pgDb.getPool().connect();
     try {
@@ -34,12 +34,17 @@ export class IncomeReportService implements IIncomeReportService {
       if (!userRow.is_admin) {
         if (userRow.worker_id) {
           params.push(userRow.worker_id);
-          whereSql.push('worker_id = $4');
+          whereSql.push(`worker_id = $${params.length}`);
         } else {
           whereSql.push('1 = 2');
         }
+      } else {
+        if (workerID) {
+          params.push(workerID);
+          whereSql.push(`worker_id = $${params.length}`);
+        }
       }
-      const sql = `SELECT * FROM work_records WHERE ${whereSql.join(' AND ')}`;
+      const sql = `SELECT * FROM work_records WHERE ${whereSql.join(' AND ')} order BY id ASC`;
       const { rows } = await conn.query<IWorkRecordRow>(sql, params);
       const workerIds = _.uniq(_.reduce(rows, (_r, v) => {
         if (v.worker_id) {
@@ -67,7 +72,7 @@ export class IncomeReportService implements IIncomeReportService {
         p.commission 
       from
         platforms p
-        left join service_pays sp on p.id = sp.platform_id  
+        left join service_pays sp on p.id = sp.platform_id 
       `);
       const profitSharing = _.find(baseSettingRows, (r) => r.name === 'profitSharing') || { name: 'profitSharing', value: 0 };
       const assignPrice = _.find(baseSettingRows, (r) => r.name === 'assignPrice') || { name: 'assignPrice', value: 0 };
